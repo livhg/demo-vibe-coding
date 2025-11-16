@@ -1,39 +1,39 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import { pgTable, text, integer, serial, timestamp } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 // 問卷表
-export const surveys = sqliteTable('surveys', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
+export const surveys = pgTable('surveys', {
+  id: serial('id').primaryKey(),
   title: text('title').notNull(),
   description: text('description'),
   status: text('status', { enum: ['draft', 'active', 'closed'] }).notNull().default('draft'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
 // 問題表
-export const questions = sqliteTable('questions', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
+export const questions = pgTable('questions', {
+  id: serial('id').primaryKey(),
   surveyId: integer('survey_id').notNull().references(() => surveys.id, { onDelete: 'cascade' }),
   featureName: text('feature_name').notNull(),
   functionalQuestion: text('functional_question').notNull(),
   dysfunctionalQuestion: text('dysfunctional_question').notNull(),
   order: integer('order').notNull().default(0),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
 // 回答表（每個填答者一筆）
-export const responses = sqliteTable('responses', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
+export const responses = pgTable('responses', {
+  id: serial('id').primaryKey(),
   surveyId: integer('survey_id').notNull().references(() => surveys.id, { onDelete: 'cascade' }),
   respondentId: text('respondent_id').notNull(), // UUID
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-  completedAt: integer('completed_at', { mode: 'timestamp' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  completedAt: timestamp('completed_at'),
 });
 
 // 答案表（每個問題的答案）
-export const answers = sqliteTable('answers', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
+export const answers = pgTable('answers', {
+  id: serial('id').primaryKey(),
   responseId: integer('response_id').notNull().references(() => responses.id, { onDelete: 'cascade' }),
   questionId: integer('question_id').notNull().references(() => questions.id, { onDelete: 'cascade' }),
   functionalAnswer: text('functional_answer', {
@@ -45,7 +45,7 @@ export const answers = sqliteTable('answers', {
   kanoCategory: text('kano_category', {
     enum: ['M', 'O', 'A', 'I', 'R', 'Q']
   }).notNull(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
 // TypeScript 類型導出

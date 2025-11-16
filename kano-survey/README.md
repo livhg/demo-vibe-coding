@@ -6,9 +6,10 @@
 
 - **Frontend & Backend**: Next.js 16 (App Router)
 - **Language**: TypeScript
-- **Database**: SQLite (better-sqlite3)
+- **Database**: PostgreSQL
 - **ORM**: Drizzle ORM
 - **UI**: Tailwind CSS + shadcn/ui
+- **部署**: Vercel (前端) + Railway (資料庫)
 
 ## 功能特色
 
@@ -36,25 +37,44 @@
 
 ## 開始使用
 
-### 安裝依賴
+### 本地開發
+
+#### 1. 安裝依賴
 
 ```bash
 npm install
 ```
 
-### 初始化資料庫
+#### 2. 設定環境變數
 
 ```bash
+# 複製環境變數範本
+cp .env.example .env.local
+
+# 編輯 .env.local，設定 PostgreSQL 連線字串
+# DATABASE_URL=postgresql://user:password@localhost:5432/kano_survey
+```
+
+#### 3. 初始化資料庫
+
+```bash
+# 推送 schema 到資料庫
 npm run db:push
 ```
 
-### 啟動開發伺服器
+#### 4. 啟動開發伺服器
 
 ```bash
 npm run dev
 ```
 
 開啟瀏覽器訪問 [http://localhost:3000](http://localhost:3000)
+
+### 生產環境部署
+
+請參考 **[部署指南](./DEPLOYMENT.md)** 了解如何部署到 Vercel + Railway。
+
+快速檢查清單：**[DEPLOY-CHECKLIST.md](./DEPLOY-CHECKLIST.md)**
 
 ## 使用流程
 
@@ -129,13 +149,16 @@ kano-survey/
 │   ├── components/            # React 組件
 │   │   └── ui/                # shadcn/ui 組件
 │   ├── db/                    # 資料庫相關
-│   │   ├── schema.ts          # 資料庫 schema
+│   │   ├── schema.ts          # 資料庫 schema (PostgreSQL)
 │   │   └── index.ts           # 資料庫連接
 │   └── lib/                   # 工具函數
 │       ├── kano.ts            # Kano 計算邏輯
 │       └── utils.ts           # 其他工具
+├── drizzle/                   # 資料庫 migrations
 ├── drizzle.config.ts          # Drizzle 配置
-├── sqlite.db                  # SQLite 資料庫檔案
+├── .env.example               # 環境變數範本
+├── DEPLOYMENT.md              # 部署指南
+├── DEPLOY-CHECKLIST.md        # 部署檢查清單
 └── package.json
 ```
 
